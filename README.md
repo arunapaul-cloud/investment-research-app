@@ -2,6 +2,19 @@
 
 A Streamlit app for investment research tools. It was split out of the Stock Dashboards app so each app stays focused. Current tools:
 
+## Sector Screener
+
+Pick a market sector from a drop-down (Basic Materials, Communication Services, Consumer Cyclical, Consumer Defensive, Energy, Financial Services, Healthcare, Industrials, Real Estate, Technology, Utilities, or **All**) and a time period (**YTD**, **Last 1 year**, or **Last 2–4 years** — capped at 4 to match the ~4 years of annual statements Yahoo provides), then click **Run analysis**. The app takes the sector's largest companies by market weight (from Yahoo Finance's sector pages; 10–50 per sector, set with a slider), scores each one against the same 18 Key Metrics rules as the Stock Dashboards app's Key Metrics tab, and lists the **top 10**.
+
+- **Ranking:** rules-passed rate (green ÷ green + red, so informational and N/A metrics don't count), then number of rules passed, then total return over the chosen period (dividend-adjusted). A company needs at least 8 pass/fail rules with data to be ranked.
+- **Time period:** sets the return column (and annualized return for multi-year periods) and breaks ties. The fundamentals rules always use Yahoo's latest annual filings, since Yahoo only provides about 4 years of annual statements.
+- Companies that listed partway through the period show their return since their first trading day; tick **Only include companies with price history covering the whole period** to exclude them.
+- Each top-10 company has an expandable full scorecard, a list explains why any company wasn't ranked, and **Download all screened results (CSV)** exports every scored company with all 18 metric values.
+- The first run of **All** screens up to 550 companies and can take several minutes; results are cached for 6 hours, so later runs are much faster. If Yahoo's sector pages can't be reached, a built-in list of large caps per sector is used and the app says so.
+- Banks, insurers and REITs report differently (e.g. no gross margin), so they tend to score lower on these rules.
+
+**The rules are a copy.** The 18 Key Metrics rules (and DCF settings) in this app's `app.py` are copied from Stock Dashboards. If you change a rule or threshold in one app, make the same change in the other so they score companies the same way.
+
 ## Option Wheel Strategy
 
 Backtest the "wheel" on one ticker: sell cash-secured puts until you're assigned shares, then sell covered calls until the shares are called away, and repeat. You enter:
@@ -33,7 +46,7 @@ This opens the app in your browser at `http://localhost:8501`. If Stock Dashboar
 
 ## Adding more research tools
 
-Each tool is a tab. Write a `render_<name>_tab()` function in `app.py` and add it to the `st.tabs([...])` list in `main()`. The shared helpers at the top (`get_yf_session()` for Yahoo Finance, `period_start()` for "YTD" / "Last N years" labels, and the `RESEARCH_CSS` tile styles) are there to reuse.
+Each tool is a tab. Write a `render_<name>_tab()` function in `app.py` and add it to the `st.tabs([...])` list in `main()`. The shared helpers at the top (`get_yf_session()` for Yahoo Finance, `period_start()` for "YTD" / "Last N years" labels, and the `KEY_METRICS_CSS` tile styles) are there to reuse.
 
 ## Sharing with others
 
